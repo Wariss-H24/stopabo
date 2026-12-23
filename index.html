@@ -5,7 +5,8 @@
 <meta name="claude:search" content="Calculateur d'abonnements en français. Une page d'accueil explique le fonctionnement et répond aux questions. On ajoute ses abonnements sur un grand ticket de caisse, on voit leur coût par mois, par an et sur 10 ans, on coche ceux à arrêter pour voir l'argent récupéré, puis on copie une lettre de résiliation. Fond rouge tomate, ticket blanc. Autres noms : suivi d'abonnements, subscription tracker, simulateur d'économies.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Red+Hat+Mono:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ff5a3c,#3a0d05);--ink:light-dark(#1f0803,#ffe9e2);--pale:light-dark(#ffe0d6,#571a0d);--paper:light-dark(#fff,#fff4ef);--deep:#1f0803;--hot:#c42a0d}
+/* Fond crème neutre ; le rouge tomate (--acc) ne sert plus que d'accent */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f1,#17110e);--ink:light-dark(#1f0803,#f6ebe6);--pale:light-dark(#f3eae3,#231a16);--paper:light-dark(#fff,#fff8f4);--deep:#1f0803;--acc:#ff5a3c;--hot:#c42a0d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -18,6 +19,29 @@ button{cursor:pointer;border:2px solid currentColor;background:none;padding:6px 
 button.full{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input,select,textarea{border:2px solid currentColor;background:transparent;padding:8px 10px;width:100%}
 select option{color:#1f0803;background:#fff}
+select{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%231f0803' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");appearance:none;cursor:pointer;border-color:color-mix(in srgb,currentColor 30%,transparent);border-radius:12px;padding-right:36px;background:var(--chev) right 12px center/12px 8px no-repeat;transition:box-shadow .15s,background-color .15s,border-color .15s}
+select:hover{border-color:#ff5a3c;background-color:#ff5a3c0f}
+select:open{border-color:#ff5a3c}
+select:focus-visible{outline:none;box-shadow:0 0 0 4px #ff5a3c55}
+@supports (appearance:base-select){
+ select,::picker(select){appearance:base-select}
+ select{display:flex;align-items:center;justify-content:space-between;gap:10px;background-image:none;padding-right:12px}
+ select:open{box-shadow:0 0 0 4px #ff5a3c40}
+ select::picker-icon{content:"";width:12px;height:8px;background:currentColor;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:rotate .2s}
+ select:open::picker-icon{rotate:180deg}
+ ::picker(select){border:0;border-radius:14px;background:#fff;color:#1f0803;padding:6px;margin-block:6px;box-shadow:0 14px 36px #1f080340,0 0 0 1px #1f080314;transition:opacity .15s,translate .15s,display .15s allow-discrete,overlay .15s allow-discrete}
+ ::picker(select):popover-open{opacity:1;translate:0}
+ @starting-style{::picker(select):popover-open{opacity:0;translate:0 -6px}}
+ ::picker(select){max-height:min(60vh,420px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#1f080330 transparent}
+ /* Titres de groupe : petites capitales grises ; les options gardent leur style normal */
+ select optgroup{padding:10px 0 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1f080380}
+ select optgroup+optgroup{margin-top:6px;border-top:1px solid #1f080314}
+ select option{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 14px;border-radius:10px;background:transparent;color:#1f0803;font-size:16px;font-weight:400;text-transform:none;letter-spacing:normal}
+ select option:hover,select option:focus-visible{background:#f6efea;outline:none}
+ /* Option choisie : fond pêche doux et coche rouge à droite, au lieu d'un gros bloc rouge */
+ select option:checked{background:#ffe6dd;font-weight:700}
+ select option::checkmark{order:1;margin-left:auto;color:#e8452a;font-weight:800}
+}
 :focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
 label{font-weight:600;font-size:15px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -26,12 +50,21 @@ label{font-weight:600;font-size:15px}
 </style></head><body>
 
 <style>
-header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(5vw,16px)}
-header b{font-size:23px;font-weight:800;letter-spacing:-.03em;margin-right:auto}
-header a{color:inherit;font-weight:600;padding:10px 0}
+/* Header fixé en haut, fond flouté, logo avec icône de ticket, liens en pastilles */
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+header b{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:800;letter-spacing:-.03em;margin-right:auto}
+header b::before{content:"";width:38px;height:38px;border-radius:11px;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f0803' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 4px 12px #ff5a3c55;transform:rotate(-6deg);transition:transform .25s}
+header b:hover::before{transform:rotate(4deg) scale(1.05)}
+header a{color:inherit;font-weight:600;text-decoration:none;padding:9px 16px;border-radius:99px;min-height:44px;display:inline-flex;align-items:center;transition:background-color .15s}
+header a:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+header a[aria-current=page]{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+header a.cta{background:var(--ink);color:var(--bg);margin-left:6px}
+header a.cta:hover{background:var(--ink);transform:translateY(-1px);box-shadow:0 6px 16px #1f080333}
+header a.cta[aria-current=page]{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent)}
+[id]{scroll-margin-top:84px}
 .hero{padding-top:20px}
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:start}
-.sum{position:sticky;top:24px}
+.sum{position:sticky;top:96px}
 #ten{display:block;font-weight:800;font-size:clamp(58px,9.5vw,116px);line-height:1;letter-spacing:-.05em;margin:22px 0 2px}
 .two{display:flex;gap:32px;margin:20px 0 24px}.two b{display:block;font-size:26px;line-height:1.2}
 .row{display:flex;flex-wrap:wrap;gap:10px}
@@ -44,6 +77,7 @@ header a{color:inherit;font-weight:600;padding:10px 0}
 .l1{display:flex;gap:12px;align-items:center}.l1 .nm{flex:1;font-weight:600;overflow-wrap:anywhere}
 .l2{display:grid;grid-template-columns:92px 1fr auto auto;gap:8px;margin-top:6px}
 .l2 input,.l2 select,.l2 button{border-width:1px;padding-inline:8px}.l2 button{font-size:14px}
+.l2 select{padding-right:28px;background-position:right 8px center}@supports (appearance:base-select){.l2 select{padding-right:8px}}
 .off{color:var(--hot)}.off .nm,.off .yr{text-decoration:line-through;text-decoration-thickness:2px}
 .off .stop{background:var(--hot);color:#fff}
 .tot{display:flex;justify-content:space-between;font-weight:600;font-size:20px;padding:14px 0}
@@ -57,6 +91,9 @@ header a{color:inherit;font-weight:600;padding:10px 0}
 @keyframes fall{to{transform:translateY(1500px) rotate(540deg)}}
 .slot{height:20px;margin:0 -10px;background:var(--deep);border-radius:10px;position:relative;z-index:1;box-shadow:inset 0 -5px 0 #0008,0 0 0 1px #ffe9e222}
 .feed{clip-path:inset(0 -60px -60px);margin-top:-8px}
+.paper,.dwrap{filter:drop-shadow(0 10px 22px #1f080324)}
+header b span{color:var(--hot)}:root[data-theme=dark] header b span{color:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) header b span{color:var(--acc)}}
 .go .paper{animation:feed 2.4s steps(22) both}
 @keyframes feed{from{transform:translateY(-100%)}}
 .go .tick{animation:swing 2.2s 2.4s ease-out}
@@ -66,11 +103,15 @@ header a{color:inherit;font-weight:600;padding:10px 0}
 .coin{position:fixed;z-index:9;left:0;top:0;font-size:17px;background:#ffc93c;color:#6b3d00;border:2px solid #b87400;pointer-events:none}
 .gain{position:fixed;z-index:9;left:0;top:0;background:var(--deep);color:#fff;font-weight:800;font-size:22px;padding:6px 14px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .empty{padding:26px 0!important;text-align:center}
+.cur{display:block;max-width:360px;margin-top:26px}.cur select{margin-top:6px}
 .chips{margin-top:26px}.chips button{border-radius:99px}
+/* Monnaies à gros montants (FCFA, dirham) : chiffres plus petits pour ne pas déborder */
+.long #ten{font-size:clamp(30px,6.4vw,76px)}.long #sv{font-size:clamp(32px,5vw,58px)}
+.long .demo strong{font-size:clamp(28px,3.4vw,40px)}.long .pic b{font-size:26px}
 @media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
 @media(max-width:440px){.l2{grid-template-columns:82px 1fr auto}.l2 .del{grid-column:1/-1;min-height:44px}}
 </style>
-<header><b>StopAbo</b><a href="#accueil">Accueil</a><a href="#ticket">Mon ticket</a><a href="#lettre">Lettre</a></header>
+<header><b>Stop<span>Abo</span></b><a href="#accueil">Accueil</a><a href="#lettre">Lettre</a><a href="#ticket" class="cta">Mon ticket</a></header>
 <main>
 <style>
 [hidden]{display:none!important}
@@ -88,7 +129,7 @@ header a{color:inherit;font-weight:600;padding:10px 0}
 .how ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 28px}
 @media(max-width:960px){.how ol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.how ol{grid-template-columns:minmax(0,1fr)}}
 .how h3,.faq h3{font-size:22px;line-height:1.2;margin:16px 0 6px;font-weight:800}
-.pic{height:130px;border-radius:12px;background:#ff5a3c;color:#1f0803;display:grid;place-items:center;overflow:hidden;font-weight:800}
+.pic{height:130px;border-radius:12px;background:#ffe6dd;color:#1f0803;display:grid;place-items:center;overflow:hidden;font-weight:800}
 .pic span{background:#fff;color:#1f0803;padding:12px 18px;font:600 17px/1.35 "Red Hat Mono",ui-monospace,monospace}
 .pic b{font-size:44px;letter-spacing:-.04em}
 .pic .st{font:800 30px/1 Archivo,sans-serif;color:#c42a0d;border:5px solid;border-radius:8px;transform:rotate(-7deg)}
@@ -99,7 +140,7 @@ header a{color:inherit;font-weight:600;padding:10px 0}
 .faq details{border-top:1px solid #ffe9e255}.faq details:last-child{border-bottom:1px solid #ffe9e255}
 .faq summary{cursor:pointer;font-weight:600;font-size:18px;padding:14px 0;min-height:44px}
 @media(max-width:760px){.faq .in{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){header{gap:0 16px}header b{width:100%}}
+@media(max-width:520px){header{gap:4px 2px}header b{width:100%;margin-bottom:4px}header a{padding-inline:12px}header a.cta{margin-left:auto}}
 </style>
 <div id="home">
 <section class="band hero welcome"><div class="rain" aria-hidden="true"></div><div class="in">
@@ -107,18 +148,18 @@ header a{color:inherit;font-weight:600;padding:10px 0}
   <p>StopAbo additionne tous tes abonnements, te montre leur prix sur 10 ans et t'aide à arrêter ceux que tu n'utilises plus.</p>
   <p><a class="go2" href="#ticket" id="begin">Calculer mon total</a></p>
   <p style="font-size:16px">Gratuit, sans compte, sans coordonnées bancaires. <a href="#aide" style="color:inherit;font-weight:600">Comment ça marche</a></p></div>
- <div class="demo" role="img" aria-label="Exemple de ticket : la salle de sport à 30 euros par mois est arrêtée, ce qui fait 3 600 euros récupérés en 10 ans"><div><span>Musique</span><span>12 €</span></div><div class="cut"><span>Salle de sport</span><span>30 €</span></div><div><span>Téléphone</span><span>20 €</span></div><strong>+ 3 600 €</strong><small>récupérés en 10 ans (exemple)</small><em>Arrêté</em></div>
+ <div class="dwrap"><div class="demo" id="demo" role="img"><div><span>Musique</span><span data-v="12">12 €</span></div><div class="cut"><span>Salle de sport</span><span data-v="30">30 €</span></div><div><span>Téléphone</span><span data-v="20">20 €</span></div><strong>+ <span data-v="3600">3 600 €</span></strong><small>récupérés en 10 ans (exemple)</small><em>Arrêté</em></div></div>
 </div></section>
 <section class="band how" id="aide"><div class="in"><h2>Comment ça marche</h2><ol>
- <li><div class="pic" aria-hidden="true"><span>Musique<br>12 € par mois</span></div><h3>Ajoute tes abonnements</h3><p>Choisis dans la liste ou écris le nom, puis mets ton vrai prix, par semaine, par mois ou par an.</p></li>
- <li><div class="pic" aria-hidden="true"><b>5 880 €</b></div><h3>Découvre le total</h3><p>Le site calcule ce que tu paies par mois, par an et sur 10 ans, et classe les plus chers.</p></li>
+ <li><div class="pic" aria-hidden="true"><span>Musique<br><span data-v="12">12 €</span> par mois</span></div><h3>Ajoute tes abonnements</h3><p>Écris le nom ou choisis une idée, puis mets ton vrai prix dans ta monnaie, par semaine, par mois ou par an.</p></li>
+ <li><div class="pic" aria-hidden="true"><b data-v="5880">5 880 €</b></div><h3>Découvre le total</h3><p>Le site calcule ce que tu paies par mois, par an et sur 10 ans, et classe les plus chers.</p></li>
  <li><div class="pic" aria-hidden="true"><span class="st">Arrêté</span></div><h3>Appuie sur « Arrêter »</h3><p>Fais-le pour ceux que tu utilises peu. Tu vois l'argent récupéré et en combien de mois il paie ton objectif.</p></li>
  <li><div class="pic" aria-hidden="true"><span class="lt"><i></i><i></i><i></i><i></i><i></i></span></div><h3>Copie ta lettre</h3><p>Ajoute ton nom et ton numéro de client : la lettre de résiliation est prête à envoyer.</p></li>
 </ol></div></section>
 <section class="band faq"><div class="in"><div><h2>Tes questions</h2><p><a class="go2" href="#ticket">Commencer</a></p></div><div>
  <details open><summary>Est-ce que StopAbo résilie à ma place ?</summary><p>Non. « Arrêter » sert à calculer tes économies. Pour résilier vraiment, envoie la lettre ou passe par le site du service concerné.</p></details>
  <details><summary>Qui peut voir mes abonnements ?</summary><p>Personne d'autre que toi. Ils sont gardés dans ton navigateur, sur ton appareil. Si tu changes de téléphone ou effaces les données du navigateur, il faudra les remettre.</p></details>
- <details><summary>Les prix proposés sont-ils exacts ?</summary><p>Non, ce sont des ordres de grandeur pour aller vite. Regarde ton relevé bancaire et remplace-les par ce que tu paies.</p></details>
+ <details><summary>Je paie en FCFA ou en dollars, ça marche ?</summary><p>Oui. Choisis ta monnaie à côté de ton ticket : franc CFA, euro, dollar, naira, cedi, franc guinéen… toutes les monnaies du monde sont dans la liste. Tape tes prix dans cette monnaie, le site ne fait pas de conversion.</p></details>
  <details><summary>Comment retrouver tous mes abonnements ?</summary><p>Parcours tes relevés bancaires des 12 derniers mois pour repérer aussi les paiements annuels, puis la page des abonnements de ton téléphone.</p></details>
  <details><summary>Je me suis trompé, comment corriger ?</summary><p>Appuie une deuxième fois sur « Arrêter » pour annuler. « Retirer » enlève une ligne et « Tout vider » recommence à zéro. Un bouton « Annuler » s'affiche quelques secondes après.</p></details>
 </div></div></section>
@@ -130,13 +171,14 @@ header a{color:inherit;font-weight:600;padding:10px 0}
   <span id="ten" class="num"></span><p>en 10 ans, si les prix ne bougent pas.</p>
   <div class="two"><div><b id="mo" class="num"></b>par mois</div><div><b id="yr" class="num"></b>par an</div></div>
   <div class="row"><button id="share" class="full">Copier mon résultat</button><button id="clear">Tout vider</button></div><p style="margin-top:14px"><a href="#aide" style="color:inherit;font-weight:600">Besoin d'aide ?</a></p>
-  <div class="chips"><p><b>Ajoute en un clic</b><br><span class="small">Prix indicatifs : corrige-les ensuite sur le ticket.</span></p><div class="row" id="chips"></div></div>
+  <label class="cur">Ma monnaie<select id="cu"></select></label>
+  <div class="chips"><p><b>Idées d'abonnements</b><br><span class="small">Choisis un nom, puis indique ton prix sur le ticket.</span></p><div class="row" id="chips"></div></div>
  </div>
  <div id="printer"><div class="slot"></div><div class="feed"><div class="paper"><div class="tick">
   <h2>Mes abonnements</h2><p class="small" id="eg">Exemple : remplace par les tiens</p>
   <ul id="list"></ul>
   <div class="tot"><span>Total par mois</span><span id="tt" class="num"></span></div>
-  <form id="add"><input id="nn" aria-label="Nom de l'abonnement" placeholder="Nom de l'abonnement" maxlength="40" required><input id="np" aria-label="Prix en euros" placeholder="Prix €" inputmode="decimal" required><select id="nf" aria-label="Fréquence"><option value="m">par mois</option><option value="y">par an</option><option value="w">par semaine</option></select><button>Ajouter au ticket</button></form>
+  <form id="add"><input id="nn" aria-label="Nom de l'abonnement" placeholder="Nom de l'abonnement" maxlength="40" required><input id="np" aria-label="Prix" placeholder="Prix €" inputmode="decimal" required><select id="nf" aria-label="Fréquence"><option value="m">par mois</option><option value="y">par an</option><option value="w">par semaine</option></select><button>Ajouter au ticket</button></form>
  </div></div></div></div>
 </div></section>
 
@@ -146,14 +188,13 @@ header a{color:inherit;font-weight:600;padding:10px 0}
 #sv{font-weight:800;font-size:clamp(48px,7vw,84px);line-height:1;letter-spacing:-.04em;display:block;margin-bottom:8px}
 .goal{display:grid;grid-template-columns:1fr 120px;gap:10px;margin:22px 0 14px}
 .track{height:26px;border:2px solid;border-radius:99px;overflow:hidden;margin-bottom:10px}
-.track i{display:block;height:100%;width:0;background:var(--bg);transition:width .5s}
-:root[data-theme=dark] .track i{background:#ff5a3c}
+.track i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}
 .b{margin-bottom:14px}.b div{display:flex;justify-content:space-between;gap:12px;font-weight:600}
 .b i{transform-origin:left;display:block;height:20px;background:var(--ink);border-radius:3px;min-width:3px;transition:width .4s}.b.x i{background:repeating-linear-gradient(135deg,#ff5a3c 0 6px,transparent 6px 11px)}
 </style>
 <section class="band eco" id="economies"><div class="in">
  <div><h2>Ce que tu récupères chaque année</h2><span id="sv" class="num"></span><p id="svt"></p>
-  <div class="goal"><label>Mon objectif<input id="gn" maxlength="40"></label><label>Prix (€)<input id="gp" inputmode="decimal"></label></div>
+  <div class="goal"><label>Mon objectif<input id="gn" maxlength="40"></label><label>Prix (<span class="sym">€</span>)<input id="gp" inputmode="decimal"></label></div>
   <div class="track"><i id="gb"></i></div><p id="gt" aria-live="polite"></p></div>
  <div><h2>Les plus lourds sur 10 ans</h2><div id="bars"></div></div>
 </div></section>
@@ -165,6 +206,7 @@ header a{color:inherit;font-weight:600;padding:10px 0}
 .let textarea{background:#fff;color:#1f0803;border:0;border-radius:4px;padding:24px;min-height:460px;line-height:1.5;resize:vertical;display:block;margin-bottom:12px}
 .let button{background:#ff5a3c;color:#1f0803;border-color:#ff5a3c}
 .let a{color:#ffb3a1}
+.let select{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23ffe9e2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");margin-top:6px}
 footer{background:var(--deep);color:#ffe9e2;padding:0 max(5vw,16px) 40px}footer p{max-width:1180px;margin:auto;border-top:1px solid #ffe9e255;padding-top:20px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#1f0803;padding:8px 10px 8px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px #0006;width:max-content;max-width:calc(100% - 32px);min-height:56px}
 #toast[hidden]{display:none}
@@ -187,11 +229,29 @@ footer{background:var(--deep);color:#ffe9e2;padding:0 max(5vw,16px) 40px}footer 
 <script>{
 const $=i=>document.getElementById(i),KEY='stopabo1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const eur=(n,d=0)=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d});
-const parse=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return n>0&&n<1e6?n:0};
+// Monnaies : [nom affiché, symbole court pour les pièces, facteur pour les exemples de la page d'accueil (montants de base en euros)]
+const CUR={EUR:['Euro (€)','€',1],XOF:["Franc CFA – Afrique de l'Ouest (F CFA)",'F',650],XAF:['Franc CFA – Afrique centrale (F CFA)','F',650],USD:['Dollar américain ($)','$',1],CAD:['Dollar canadien ($ CA)','$',1],CHF:['Franc suisse (CHF)','Fr',1],GBP:['Livre sterling (£)','£',1],MAD:['Dirham marocain (DH)','DH',10]};
+// Toutes les autres monnaies du monde, avec leur nom en français donné par le navigateur
+let ALL=[];try{ALL=Intl.supportedValuesOf('currency')}catch{}
+let DN=null;try{DN=new Intl.DisplayNames('fr',{type:'currency'})}catch{}
+const curName=c=>{if(CUR[c])return CUR[c][0];const n=DN?.of(c)||c;return n[0].toUpperCase()+n.slice(1)+' ('+c+')'};
+const curSym=c=>{if(CUR[c])return CUR[c][1];try{return(new Intl.NumberFormat('fr-FR',{style:'currency',currency:c,currencyDisplay:'narrowSymbol'}).formatToParts(1).find(p=>p.type==='currency')?.value||c).slice(0,3)}catch{return c}};
+// Ordre de grandeur pour 1 €, seulement pour les exemples de la page d'accueil (pas pour les calculs)
+const K={NGN:1500,GHS:15,GNF:9000,CDF:3000,KES:150,UGX:4000,TZS:3000,RWF:1500,BIF:3000,MGA:5000,DZD:150,TND:3,EGP:50,XPF:120,HTG:150,JPY:160,INR:90,BRL:6};
+const curK=c=>CUR[c]?.[2]||K[c]||1;
+const REG={XOF:'BJ BF CI GW ML NE SN TG',XAF:'CM CF TD CG GQ GA',USD:'US',CAD:'CA',CHF:'CH',GBP:'GB',MAD:'MA'};
+const TZ={XOF:'Dakar Abidjan Bamako Ouagadougou Lome Niamey Porto-Novo Bissau',XAF:'Douala Libreville Ndjamena Bangui Brazzaville Malabo',MAD:'Casablanca'};
+// Devine la monnaie du visiteur : fuseau horaire d'abord, puis pays de la première langue du navigateur.
+const guess=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}
+ for(const c in TZ)if(TZ[c].split(' ').some(t=>z==='Africa/'+t))return c;
+ let r='';try{r=new Intl.Locale((navigator.languages||[])[0]||navigator.language).maximize().region}catch{}
+ for(const c in REG)if(REG[c].split(' ').includes(r))return c;return 'EUR'};
+const NF={};
+const money=(n,d=0)=>{const c=S.cur,k=c+d;if(!NF[k]){const z=Math.min(d,new Intl.NumberFormat('fr-FR',{style:'currency',currency:c}).resolvedOptions().maximumFractionDigits);NF[k]=new Intl.NumberFormat('fr-FR',{style:'currency',currency:c,minimumFractionDigits:z,maximumFractionDigits:z})}return NF[k].format(n)};
+const parse=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return n>0&&n<1e10?n:0};
 const F={m:['par mois',12],y:['par an',1],w:['par semaine',52]};
-const presets=[['Streaming vidéo',14],['Musique',12],['Téléphone',20],['Internet',35],['Salle de sport',30],['Stockage en ligne',3],['Jeux vidéo',9],['Presse',10],['Livraison',7],['Appli',5]];
-const sample=()=>({eg:true,id:6,items:[['Streaming vidéo',14],['Musique',12],['Téléphone',20],['Salle de sport',30],['Stockage en ligne',3]].map(([n,p],i)=>({id:i+1,n,p,f:'m',off:i===3})),gn:'Un week-end en Europe',gp:'400',ln:'',lc:'',ls:'4'});
+const presets=['Streaming vidéo','Musique','Téléphone','Internet','Salle de sport','Stockage en ligne','Jeux vidéo','Presse','Livraison','Appli'];
+const sample=()=>({eg:false,id:1,items:[],gn:'',gp:'',ln:'',lc:'',ls:'',cur:guess()});
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 let S=sample(),prev=null,shown=0,raf=0,timer=0;
 const fly=(e,k,o)=>{document.body.append(e);e.animate(k,{fill:'both',...o}).onfinish=()=>e.remove()};
@@ -204,33 +264,33 @@ function party(x){
  st.animate([{transform:c+'scale(3)',opacity:0},{transform:c+'scale(.92)',opacity:1,offset:.16},{transform:c+'scale(1)',opacity:1,offset:.24},{transform:c+'scale(1)',opacity:1,offset:.8},{transform:c+'scale(1)',opacity:0}],{duration:1500,fill:'both'}).onfinish=()=>st.remove();
  for(let i=0;i<22;i++){const dx=(Math.random()-.5)*420,up=120+Math.random()*200,k=[];
   for(let t=0;t<=1.001;t+=.1)k.push({transform:`translate(${X-15+dx*t}px,${Y-up*4*t*(1-t)+innerHeight*.75*t*t}px) rotate(${dx*2*t}deg)`,opacity:t>.85?0:1});
-  fly(el('coin','€'),k,{duration:1300+Math.random()*700,delay:180+Math.random()*160,easing:'linear'})}
- const g=el('gain','+ '+eur(year(x))+' par an'),gx=Math.max(12,Math.min(innerWidth-230,X-110));
+  fly(el('coin',curSym(S.cur)),k,{duration:1300+Math.random()*700,delay:180+Math.random()*160,easing:'linear'})}
+ const g=el('gain','+ '+money(year(x))+' par an'),gx=Math.max(12,Math.min(innerWidth-230,X-110));
  fly(g,[{transform:`translate(${gx}px,${Y}px) scale(.4)`,opacity:0},{transform:`translate(${gx}px,${Y-60}px) scale(1.1)`,opacity:1,offset:.2},{transform:`translate(${gx}px,${Y-85}px)`,opacity:1,offset:.75},{transform:`translate(${gx}px,${Y-130}px)`,opacity:0}],{duration:2000,delay:180})}
 const year=x=>x.p*F[x.f][1];
 const save=()=>{try{const{ln,lc,...keep}=S;localStorage.setItem(KEY,JSON.stringify(keep))}catch{}};
 const count=to=>{cancelAnimationFrame(raf);const from=shown,t0=performance.now();
- if(calm.matches||document.hidden){shown=to;$('ten').textContent=eur(to);return}
- const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1300));shown=from+(to-from)*(1-(1-k)**3);$('ten').textContent=eur(shown);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ if(calm.matches||document.hidden){shown=to;$('ten').textContent=money(to);return}
+ const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1300));shown=from+(to-from)*(1-(1-k)**3);$('ten').textContent=money(shown);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
 const toast=(m,u)=>{$('tm').textContent=m;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,u?7000:2600)};
 function letter(){
  const x=S.items.find(i=>String(i.id)===String(S.ls)),d=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
  $('lt').value=`${S.ln||'Prénom Nom'}\nAdresse\n\nLe ${d}\n\nObjet : résiliation de mon abonnement${x?' « '+x.n+' »':''}\n${S.lc?'Référence : '+S.lc+'\n':''}\nMadame, Monsieur,\n\nJe vous informe que je souhaite résilier mon abonnement${x?' « '+x.n+' »':''}${S.lc?', référence '+S.lc:''}, à la première date possible selon les conditions de mon contrat.\n\nMerci de me confirmer par écrit la réception de cette demande, la date de fin de l'abonnement et le montant des sommes éventuellement restant dues.\n\nJe vous demande également d'arrêter les prélèvements à compter de cette date.\n\nCordialement,\n\n${S.ln||'Prénom Nom'}`}
 function totals(){
  const on=S.items.filter(x=>!x.off),off=S.items.filter(x=>x.off),a=on.reduce((s,x)=>s+year(x),0),v=off.reduce((s,x)=>s+year(x),0);
- count(a*10);$('mo').textContent=$('tt').textContent=eur(a/12,2);$('yr').textContent=eur(a);
- $('sv').textContent=eur(v);
- $('svt').textContent=v?`En arrêtant ${off.length} abonnement${off.length>1?'s':''}, soit ${eur(v*10)} en 10 ans.`:'Appuie sur « Arrêter » à côté d\'un abonnement du ticket pour voir ce que tu gagnes.';
+ count(a*10);$('mo').textContent=$('tt').textContent=money(a/12,2);$('yr').textContent=money(a);
+ $('sv').textContent=money(v);
+ $('svt').textContent=v?`En arrêtant ${off.length} abonnement${off.length>1?'s':''}, soit ${money(v*10)} en 10 ans.`:'Appuie sur « Arrêter » à côté d\'un abonnement du ticket pour voir ce que tu gagnes.';
  const g=parse(S.gp),n=S.gn.trim()||'Ton objectif',m=v?Math.ceil(g/(v/12)-1e-9):0;
  $('gb').style.width=(g?Math.min(100,v/g*100):0)+'%';
- $('gt').textContent=!g?'Indique un prix pour voir en combien de temps tu y arrives.':!v?`${n} : ${eur(g)} à trouver.`:`${n} : payé en ${m} mois grâce à tes économies.`;
+ $('gt').textContent=!g?'Indique un prix pour voir en combien de temps tu y arrives.':!v?`${n} : ${money(g)} à trouver.`:`${n} : payé en ${m} mois grâce à tes économies.`;
  const s=[...S.items].sort((p,q)=>year(q)-year(p)),mx=s.length?year(s[0])||1:1;
- $('bars').innerHTML=s.map(x=>`<div class="b ${x.off?'x':''}"><div><span>${esc(x.n)}${x.off?' (arrêté)':''}</span><span class="num">${eur(year(x)*10)}</span></div><i style="width:${year(x)/mx*100}%"></i></div>`).join('')||'<p>Ajoute un abonnement pour voir le classement.</p>';
- for(const x of S.items){const e=document.querySelector(`[data-id="${x.id}"] .yr`);if(e)e.textContent=eur(year(x))+'/an'}
+ $('bars').innerHTML=s.map(x=>`<div class="b ${x.off?'x':''}"><div><span>${esc(x.n)}${x.off?' (arrêté)':''}</span><span class="num">${money(year(x)*10)}</span></div><i style="width:${year(x)/mx*100}%"></i></div>`).join('')||'<p>Ajoute un abonnement pour voir le classement.</p>';
+ for(const x of S.items){const e=document.querySelector(`[data-id="${x.id}"] .yr`);if(e)e.textContent=money(year(x))+'/an'}
  save()}
 function draw(anim){
- $('eg').textContent=S.eg?'Exemple : remplace par les tiens':'Coche « Arrêter » pour voir tes économies';
- $('list').innerHTML=S.items.map(x=>`<li data-id="${x.id}" class="${x.off?'off':''}" ${anim===x.id?'':'style="animation:none"'}><div class="l1"><span class="nm">${esc(x.n)}</span><span class="yr num"></span></div><div class="l2"><input id="p${x.id}" class="pr" inputmode="decimal" value="${String(x.p).replace('.',',')}" aria-label="Prix de ${esc(x.n)} en euros"><select id="f${x.id}" class="fr" aria-label="Fréquence de ${esc(x.n)}">${Object.keys(F).map(k=>`<option value="${k}" ${k===x.f?'selected':''}>${F[k][0]}</option>`).join('')}</select><button id="s${x.id}" class="stop" aria-pressed="${!!x.off}" aria-label="Arrêter ${esc(x.n)}">Arrêter</button><button class="del" aria-label="Supprimer ${esc(x.n)} du ticket">Retirer</button></div></li>`).join('')||'<li class="empty">Ton ticket est vide. Ajoute ton premier abonnement.</li>';
+ $('eg').textContent=S.items.length?'Appuie sur « Arrêter » pour voir tes économies':'Ajoute tes abonnements en bas du ticket';
+ $('list').innerHTML=S.items.map(x=>`<li data-id="${x.id}" class="${x.off?'off':''}" ${anim===x.id?'':'style="animation:none"'}><div class="l1"><span class="nm">${esc(x.n)}</span><span class="yr num"></span></div><div class="l2"><input id="p${x.id}" class="pr" inputmode="decimal" value="${String(x.p).replace('.',',')}" aria-label="Prix de ${esc(x.n)}"><select id="f${x.id}" class="fr" aria-label="Fréquence de ${esc(x.n)}">${Object.keys(F).map(k=>`<option value="${k}" ${k===x.f?'selected':''}>${F[k][0]}</option>`).join('')}</select><button id="s${x.id}" class="stop" aria-pressed="${!!x.off}" aria-label="Arrêter ${esc(x.n)}">Arrêter</button><button class="del" aria-label="Supprimer ${esc(x.n)} du ticket">Retirer</button></div></li>`).join('')||'<li class="empty">Ton ticket est vide. Ajoute ton premier abonnement.</li>';
  if(!S.items.some(x=>String(x.id)===String(S.ls)))S.ls=String((S.items.find(x=>x.off)||S.items[0]||{id:''}).id);
  $('ls').innerHTML=S.items.map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')||'<option value="">Aucun abonnement</option>';
  $('ls').value=S.ls;for(const k of['gn','gp','ln','lc'])$(k).value=S[k];
@@ -238,9 +298,10 @@ function draw(anim){
 const push=(n,p,f)=>{const id=S.id++;S.items.push({id,n,p,f,off:false});S.eg=false;draw(id)};
 const item=e=>{const l=e.target.closest('[data-id]');return l&&S.items.find(x=>x.id===+l.dataset.id)};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Copie bloquée : sélectionne le texte à la main.')}};
-$('chips').innerHTML=presets.map(([n],i)=>`<button data-i="${i}">+ ${n}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){const[n,p]=presets[b.dataset.i];push(n,p,'m');toast(n+' ajouté au ticket')}};
-$('add').onsubmit=e=>{e.preventDefault();const n=$('nn').value.trim(),p=parse($('np').value);if(!n||!p){toast('Indique un nom et un prix en euros.');return}push(n,p,$('nf').value);$('add').reset();$('nn').focus()};
+$('chips').innerHTML=presets.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');
+// Une idée remplit seulement le nom : le visiteur tape lui-même son prix.
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('nn').value=presets[b.dataset.i];$('np').focus()}};
+$('add').onsubmit=e=>{e.preventDefault();const n=$('nn').value.trim(),p=parse($('np').value);if(!n||!p){toast('Indique un nom et un prix.');return}push(n,p,$('nf').value);$('add').reset();$('nn').focus()};
 $('list').oninput=e=>{const x=item(e);if(!x)return;if(e.target.matches('.pr'))x.p=parse(e.target.value);if(e.target.matches('.fr'))x.f=e.target.value;S.eg=false;totals()};
 $('list').onclick=e=>{const x=item(e);if(!x)return;
  if(e.target.matches('.stop')){x.off=!x.off;if(x.off)S.ls=String(x.id);draw();$('s'+x.id).focus({preventScroll:true});if(x.off)party(x)}
@@ -251,11 +312,26 @@ for(const k of['gn','gp'])$(k).oninput=e=>{S[k]=e.target.value;totals()};
 for(const k of['ln','lc'])$(k).oninput=e=>{S[k]=e.target.value;letter()};
 $('ls').onchange=e=>{S.ls=e.target.value;letter();save()};
 $('lcopy').onclick=()=>copy($('lt').value,'Lettre copiée');
-$('share').onclick=()=>{const a=S.items.filter(x=>!x.off).reduce((s,x)=>s+year(x),0),v=S.items.filter(x=>x.off).reduce((s,x)=>s+year(x),0);copy(`Mes abonnements me coûtent ${eur(a)} par an, soit ${eur(a*10)} en 10 ans.${v?` En arrêtant ceux que j'utilise peu, je récupère ${eur(v)} par an.`:''} Et toi ? (calculé avec StopAbo)`,'Résultat copié')};
+$('share').onclick=()=>{const a=S.items.filter(x=>!x.off).reduce((s,x)=>s+year(x),0),v=S.items.filter(x=>x.off).reduce((s,x)=>s+year(x),0);copy(`Mes abonnements me coûtent ${money(a)} par an, soit ${money(a*10)} en 10 ans.${v?` En arrêtant ceux que j'utilise peu, je récupère ${money(v)} par an.`:''} Et toi ? (calculé avec StopAbo)`,'Résultat copié')};
+// Met la monnaie choisie partout : symboles, pluie de pièces, exemples de la page d'accueil.
+function applyCur(){
+ const sym=curSym(S.cur),k=curK(S.cur);$('cu').value=S.cur;$('np').placeholder='Prix '+sym;
+ document.documentElement.classList.toggle('long',k>=10);
+ document.querySelectorAll('.sym').forEach(e=>e.textContent=sym);
+ document.querySelectorAll('[data-v]').forEach(e=>e.textContent=money(e.dataset.v*k));
+ $('demo').setAttribute('aria-label',`Exemple de ticket : la salle de sport à ${money(30*k)} par mois est arrêtée, ce qui fait ${money(3600*k)} récupérés en 10 ans`);
+ const drops=[4,15,27,39,52,63,76,88,95].map((l,i)=>`<span style="left:${l}%;font-size:${22+i*17%46}px;animation-duration:${11+i*5%9}s;animation-delay:-${i*3.7%14}s">${sym}</span>`).join('');
+ document.querySelectorAll('.rain').forEach(e=>e.innerHTML=drops)}
+{const opt=c=>`<option value="${c}">${esc(curName(c))}</option>`,top=Object.keys(CUR),rest=ALL.filter(c=>!CUR[c]).sort((a,b)=>curName(a).localeCompare(curName(b),'fr'));
+ $('cu').innerHTML=`<optgroup label="Les plus utilisées">${top.map(opt).join('')}</optgroup>`+(rest.length?`<optgroup label="Toutes les monnaies">${rest.map(opt).join('')}</optgroup>`:'')}
+$('cu').onchange=e=>{S.cur=e.target.value;applyCur();draw()};
 const start=d=>{let s=d&&d.items?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(s&&Array.isArray(s.items))S={...sample(),...s};draw();if(!S.eg&&S.items.length)$('begin').textContent='Reprendre mon ticket';route()};
-const drops=[4,15,27,39,52,63,76,88,95].map((l,i)=>`<span style="left:${l}%;font-size:${22+i*17%46}px;animation-duration:${11+i*5%9}s;animation-delay:-${i*3.7%14}s">€</span>`).join('');
-document.querySelectorAll('.rain').forEach(e=>e.innerHTML=drops);
+ if(s&&Array.isArray(s.items)){
+  if(s.eg)s={};// ancien exemple jamais modifié : on repart d'un ticket vide
+  else if(!s.cur&&s.items.length)s.cur='EUR';// ticket saisi avant l'ajout des monnaies : il était en euros
+  S={...sample(),...s};
+  if(!ALL.includes(S.cur)&&!CUR[S.cur])S.cur=guess()}// monnaie inconnue de ce navigateur
+ applyCur();draw();if(S.items.length)$('begin').textContent='Reprendre mon ticket';route()};
 const seen=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){seen.unobserve(e.target);
  if(e.target.id==='printer')e.target.classList.add('go');
  else if(!calm.matches)[...$('bars').querySelectorAll('i')].forEach((b,i)=>b.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:900,delay:i*130,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}))}},{threshold:.08});
@@ -263,6 +339,9 @@ seen.observe($('printer'));seen.observe($('bars'));
 let first=true;
 const route=()=>{const h=location.hash.slice(1),t=['ticket','economies','lettre'].includes(h);
  $('home').hidden=t;$('tool').hidden=!t;
+ // Met en évidence le lien du header correspondant à la page affichée
+ const cur=h==='lettre'?'#lettre':t?'#ticket':'#accueil';
+ document.querySelectorAll('header a').forEach(a=>a.hash===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(t&&first){first=false;shown=0;totals()}
  if(h&&h!=='accueil'&&h!=='ticket')$(h)?.scrollIntoView();else scrollTo({top:0,behavior:'instant'})};
 addEventListener('hashchange',route);
